@@ -231,19 +231,19 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 const range = (p: number, start: number, end: number) => clamp((p - start) / (end - start))
 
 export default function KingStoreHero({
-  title = "A Royal Welcome Awaits",
+  title = "Welcome to the Kingdom",
   scrollHint = "Scroll",
   tagline = ["THE TASTE", "OF ROYALTY"],
   eyebrow = "Welcome to the Kingdom",
   headline = "Every scoop, a royal treat.",
   headlineAccent = "royal",
-  subheadline = "Handcrafted ice creams made with the goodness of milk.",
+  subheadline = "Ice creams made with the goodness of milk.",
   primaryCta = { label: "Explore Flavours", href: "#flavours" },
   secondaryCta = { label: "Find a Store", href: "#stores" },
   products,
   assets,
   ticker = ["Pure milk", "No palm oil", "Made in Belagavi", "Big smiles"],
-  badge = "100% pure milk",
+  badge = "Pure milk",
   scrubDistance = 3400,
   showSkip = true,
   className,
@@ -1067,20 +1067,26 @@ export default function KingStoreHero({
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "clamp(8px, 1.4vh, 14px)", maxWidth: 900 }}>
           <span
+            className="king-hero-ribbon"
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 8,
-              fontFamily: SANS,
-              fontSize: "clamp(10px, 1.1vw, 12px)",
-              fontWeight: 800,
-              letterSpacing: "0.16em",
+              gap: "0.7em",
+              padding: "0.75em 1.6em",
+              borderRadius: 999,
+              background: GOLD_CSS_H,
+              boxShadow: `0 6px 0 ${INK}22, 0 12px 26px rgba(150,95,0,0.28), inset 0 0 0 2px rgba(255,255,255,0.45)`,
+              fontFamily: DISPLAY,
+              fontSize: "clamp(13px, 1.6vw, 20px)",
+              fontWeight: 900,
+              letterSpacing: "0.14em",
               textTransform: "uppercase",
               color: INK,
             }}
           >
-            <span style={{ width: 7, height: 7, borderRadius: 2, background: OCEAN, display: "inline-block" }} />
+            <span aria-hidden="true" style={{ fontSize: "1.25em", lineHeight: 1 }}>♛</span>
             {eyebrow}
+            <span aria-hidden="true" style={{ fontSize: "1.25em", lineHeight: 1 }}>♛</span>
           </span>
           <h2
             style={{
@@ -1601,6 +1607,10 @@ const KEYFRAMES = `
 .king-hero-btn--ghost { background: ${MILK}; color: ${INK}; box-shadow: 0 8px 22px rgba(6,47,61,0.2); }
 .king-hero-btn--ghost:hover { background: #fff; }
 .king-hero-outline { color: transparent; -webkit-text-stroke: 2px ${INK}; }
+.king-hero-ribbon { position: relative; overflow: hidden; isolation: isolate; }
+.king-hero-ribbon::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 30%; z-index: -1; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.85), transparent); transform: skewX(-18deg); animation: king-hero-shine 3.2s ease-in-out infinite; }
+@keyframes king-hero-shine { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .king-hero-ribbon::after { animation: none; display: none; } }
 @keyframes king-hero-marquee { from { transform: translateX(0); } to { transform: translateX(-1000px); } }
 .king-hero-marquee { animation: king-hero-marquee 26s linear infinite; }
 .king-hero-skip {

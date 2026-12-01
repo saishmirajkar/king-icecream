@@ -28,7 +28,7 @@ export async function generateMetadata({
   }
   return {
     title: `${name} | King Ice Cream`,
-    description: `Explore all ${name} from King Ice Cream — premium flavours made with 100% pure milk.`,
+    description: `Explore all ${name} from King Ice Cream — premium flavours made with pure milk.`,
     alternates: {
       canonical: `https://www.kingicecream.com/products/${slug}`,
     },

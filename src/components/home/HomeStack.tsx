@@ -21,7 +21,6 @@ export function HomeStack() {
         <Sprinkles count={16} seed={3} className="opacity-70" />
         <div className="king-shell king-hero-grid">
           <div className="relative z-10">
-            <Reveal as="p" className="king-label mb-6 flex items-center gap-3 text-[#073c50]"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00799b] opacity-60"/><span className="relative h-2 w-2 rounded-full bg-[#00799b]"/></span> Straight from Belagavi, with love</Reveal>
             <RevealTitle as="h1" id="home-heading" className="king-display king-hero-title" lines={["Goodness", <span key="o" className="outline">looks</span>, "like this."]} gap={0.12} />
             <Reveal delay={0.45} className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end">
               <p className="king-hero-copy">Made with pure milk. Made for that first-bite smile. Meet the ice creams that make every moment a little more King.</p>
@@ -43,8 +42,8 @@ export function HomeStack() {
               <PointerLayer depth={18} className="absolute right-[2%] top-[4%] h-[22%] w-[20%]">
                 <div className="king-bob-slow relative h-full w-full rotate-12"><Image src={`${root}Mango Dolly_50ml_311224.png`} alt="" fill sizes="12vw" className="object-contain drop-shadow-xl"/></div>
               </PointerLayer>
-              <SpinBadge text="100% pure milk • No palm oil • " className="king-hero-sticker !grid !text-[#fff8e6]">
-                <span className="king-display text-[1.6rem] leading-none">100%</span>
+              <SpinBadge text="Pure milk • No palm oil • " className="king-hero-sticker !grid !text-[#fff8e6]">
+                <span className="king-display block text-center text-[1.05rem] leading-[1.05]">PURE<br/>MILK</span>
               </SpinBadge>
             </div>
           </Reveal>

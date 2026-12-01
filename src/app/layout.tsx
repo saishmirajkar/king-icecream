@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     default: 'King Ice Cream | Premium Ice Cream from Belagavi — Taste of Royalty',
     template: '%s | King Ice Cream',
   },
-  description: 'King Ice Cream — premium ice cream made from 100% pure milk by Vijaykant Dairy & Food Products Ltd., Belagavi. No palm oil. Cones, Cups, Kulfi, Sticks, Sundaes & Family Packs available across 15,000+ outlets in Karnataka, Goa, Maharashtra & Kerala.',
+  description: 'King Ice Cream — premium ice cream made from pure milk by Vijaykant Dairy & Food Products Ltd., Belagavi. No palm oil. Cones, Cups, Kulfi, Sticks, Sundaes & Family Packs available across 15,000+ outlets in Karnataka, Goa, Maharashtra & Kerala.',
   keywords: [
     'King Ice Cream', 'Belagavi ice cream', 'premium ice cream India', 'Vijaykant Dairy',
     'Karnataka ice cream', 'pure milk ice cream', 'no palm oil ice cream', 'ice cream near me',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     url: BASE_URL,
     siteName: 'King Ice Cream',
     title: 'King Ice Cream | Premium Ice Cream from Belagavi — Taste of Royalty',
-    description: 'Premium ice cream made from 100% pure milk. No palm oil. 20+ years of dairy mastery by Vijaykant Dairy. Available across 15,000+ outlets in 4 states.',
+    description: 'Premium ice cream made from pure milk. No palm oil. 20+ years of dairy mastery by Vijaykant Dairy. Available across 15,000+ outlets in 4 states.',
     images: [
       {
         url: '/images/logos/king logo.png',
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'King Ice Cream | Taste of Royalty',
-    description: 'Premium ice cream made from 100% pure milk. No palm oil. 20+ years of dairy mastery. 15,000+ outlets across Karnataka, Goa, Maharashtra & Kerala.',
+    description: 'Premium ice cream made from pure milk. No palm oil. 20+ years of dairy mastery. 15,000+ outlets across Karnataka, Goa, Maharashtra & Kerala.',
     images: ['/images/logos/king logo.png'],
   },
   robots: {

@@ -14,7 +14,7 @@ import { Marquee, SpinBadge, Sprinkles, SunRays } from "@/components/motion/deco
 export const metadata: Metadata = {
   title: "Our Story — 20 Years of Dairy Mastery",
   description:
-    "From manufacturing Kwality Walls for Hindustan Unilever to launching our own premium brand — King Ice Cream by Vijaykant Dairy & Food Products Ltd., Belagavi. 40,000+ farmer families, 1,500+ villages, 100% pure milk.",
+    "From manufacturing Kwality Walls for Hindustan Unilever to launching our own premium brand — King Ice Cream by Vijaykant Dairy & Food Products Ltd., Belagavi. 40,000+ farmer families, 1,500+ villages, pure milk.",
   openGraph: {
     title: "Our Story — King Ice Cream",
     description: "Two decades of dairy mastery. From HUL partnership to India's fastest-growing premium ice cream brand. 40,000+ farmer families, zero palm oil.",

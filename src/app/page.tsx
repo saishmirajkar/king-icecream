@@ -6,7 +6,7 @@ import KingStoreHero from '@/components/home/KingStoreHero';
 
 export const metadata: Metadata = {
   title: 'King Ice Cream | Premium Ice Cream from Belagavi — Taste of Royalty',
-  description: 'King Ice Cream — India\'s premium ice cream brand by Vijaykant Dairy, Belagavi. Made from 100% pure milk with zero palm oil. Cones, Cups, Kulfi, Sticks, Sundaes & Family Packs across 15,000+ outlets in Karnataka, Goa, Maharashtra & Kerala.',
+  description: 'King Ice Cream — India\'s premium ice cream brand by Vijaykant Dairy, Belagavi. Made from pure milk with zero palm oil. Cones, Cups, Kulfi, Sticks, Sundaes & Family Packs across 15,000+ outlets in Karnataka, Goa, Maharashtra & Kerala.',
   alternates: {
     canonical: 'https://www.kingicecream.com',
   },
@@ -22,7 +22,7 @@ const jsonLd = {
       legalName: 'Vijaykant Dairy & Food Products Ltd.',
       url: 'https://www.kingicecream.com',
       logo: 'https://www.kingicecream.com/images/logos/king logo.png',
-      description: 'Premium ice cream brand from Belagavi, Karnataka. Made from 100% pure milk with no palm oil.',
+      description: 'Premium ice cream brand from Belagavi, Karnataka. Made from pure milk with no palm oil.',
       foundingDate: '2024-08',
       address: {
         '@type': 'PostalAddress',
@@ -68,7 +68,7 @@ const jsonLd = {
       name: 'King Ice Cream | Taste of Royalty',
       isPartOf: { '@id': 'https://www.kingicecream.com/#website' },
       about: { '@id': 'https://www.kingicecream.com/#organization' },
-      description: 'Premium ice cream made from 100% pure milk by Vijaykant Dairy, Belagavi. Available across 15,000+ outlets.',
+      description: 'Premium ice cream made from pure milk by Vijaykant Dairy, Belagavi. Available across 15,000+ outlets.',
     },
     {
       '@type': 'LocalBusiness',
