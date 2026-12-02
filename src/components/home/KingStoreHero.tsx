@@ -4,29 +4,33 @@ import { useEffect, useRef } from "react"
 import { ArrowRight, ChevronDown, MapPin } from "lucide-react"
 
 // ─────────────────────────────────────────────────────────────
-// KING ICE CREAM — scroll-locked "store doors opening" hero
+// KING ICE CREAM — scroll-locked "welcome to the palace" hero
 //
-// Same interaction model as the reference MetroHero (scroll-locked
-// scrub), but instead of seeking a video, scroll input drives the
-// King Ice Cream storefront artwork:
+// Scroll input (wheel / touch / keyboard) scrubs a camera move toward
+// Mysore Palace at dusk, through the arch beneath its golden dome and
+// into the King parlour:
 //
-//   0.00 – 0.45  camera eases toward the store, the glass doors swing in
-//                and the King logo lights up, centred on the wall inside
-//   0.30 – 0.92  camera glides through the doorway at an even pace
+//   0.00 – 0.45  camera eases toward the palace, under the King banner,
+//                and the arch warms up
+//   0.30 – 0.92  camera glides into the arch at an even pace while
+//                sprinkles burst out toward the visitor
 //   0.55 – 1.00  the parlour dissolves in around you, its centre arch
-//                lined up with the arch seen through the door, then
-//                settles; headline + CTAs fade in
+//                lined up with the palace arch, then settles; headline +
+//                CTAs fade in
 //
-// The storefront is alive before anyone scrolls: a small WebGL shader
-// sways the flowers and trees and ripples the sea (driven by a wind
-// mask), petals drift down and the lanterns flicker. Without WebGL the
-// same artwork shows as a still image.
+// The palace is alive before anyone scrolls: fireworks burst in the sky
+// behind the domes (masked to the sky, so they never cover the palace),
+// the bulbs along the facade twinkle, a King banner sways over the arch
+// and marigold petals drift down.
 //
 // While the hero is at the top of the viewport the page is locked and
-// wheel / touch / keyboard input only scrubs the animation (forward and
-// backward). Once the reveal is finished and the user keeps scrolling
-// down, the page unlocks and continues normally; scrolling back up to
-// the top re-locks it and plays the scene in reverse.
+// input only scrubs the animation (forward and backward). Once the reveal
+// is finished and the user keeps scrolling down, the page unlocks and
+// continues normally; scrolling back up to the top re-locks it and plays
+// the scene in reverse.
+//
+// Photo: "Front side view of Mysore Palace at Dusk" by Shivamallika,
+// CC BY-SA 4.0, via Wikimedia Commons (credited on screen).
 // ─────────────────────────────────────────────────────────────
 
 export interface KingHeroProducts {
@@ -41,14 +45,11 @@ export interface KingHeroProducts {
 }
 
 export interface KingStoreAssets {
-  /** Storefront artwork with the door leaves painted out (2000 × 1116). */
-  storefront: string
-  /** The two door leaves, cut out at their exact place in the artwork. */
-  doorLeft: string
-  doorRight: string
-  /** Wind mask (half size): red = foliage that sways, green = sea that ripples. */
-  windMask: string
-  /** King logo, shown on the arch inside the store and in the parlour. */
+  /** Palace photo (3840 × 2316). */
+  palace: string
+  /** Alpha mask of the sky in the palace photo; fireworks only show through it. */
+  skyMask: string
+  /** King logo, shown in the palace arch, on the banner and in the parlour. */
   logo: string
 }
 
@@ -57,7 +58,7 @@ export interface KingStoreHeroProps {
   title?: string
   /** Label above the animated arrow at the bottom. */
   scrollHint?: string
-  /** Gold lettering on the teal fascia, left and right of the sign. `false` hides it. */
+  /** Gold lettering on the banner over the arch, under the logo. `false` hides it. */
   tagline?: [string, string] | false
   /** Final reveal copy, shown once you are inside the parlour. */
   eyebrow?: string
@@ -69,7 +70,7 @@ export interface KingStoreHeroProps {
   secondaryCta?: { label: string; href: string } | false
   /** Product photos (transparent PNG/WebP) used inside the parlour. */
   products?: Partial<KingHeroProducts>
-  /** Storefront artwork layers. */
+  /** Palace scene layers. */
   assets?: Partial<KingStoreAssets>
   /** Words for the ticker band across the top of the ending frame. `false` hides it. */
   ticker?: string[] | false
@@ -101,11 +102,14 @@ export const DEFAULT_PRODUCTS: KingHeroProducts = {
 }
 
 export const DEFAULT_ASSETS: KingStoreAssets = {
-  storefront: "/images/store-intro/store/storefront.webp",
-  doorLeft: "/images/store-intro/store/door-left.webp",
-  doorRight: "/images/store-intro/store/door-right.webp",
-  windMask: "/images/store-intro/store/wind-mask.png",
+  palace: "/images/palace/mysore-palace-dusk.webp",
+  skyMask: "/images/palace/sky-mask.png",
   logo: "/images/store-intro/brand/king-logo.png",
+}
+
+const PHOTO_CREDIT = {
+  text: "Photo: Shivamallika · CC BY-SA 4.0",
+  href: "https://commons.wikimedia.org/wiki/File:Front_side_view_of_Mysore_Palace_at_Dusk.jpg",
 }
 
 // Natural aspect ratios (width / height) of the product cut-outs
@@ -113,11 +117,10 @@ const TUB_RATIO = 0.87
 const BAR_RATIO = 0.42
 
 // Brand palette
-const TEAL = "#0b6a7c"
 const YELLOW = "#fab001"
 const CREAM = "#fff6e3"
-const SKY = "#64b9fb"
-const STONE = "#ece2d4"
+const NIGHT_SKY = "#012bac" // the photo's sky at its top edge
+const NIGHT_GROUND = "#060606" // and its forecourt at the bottom edge
 
 // The King website's look, used for the ending frame
 const SUN = "#fece51"
@@ -133,54 +136,27 @@ const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Rom
 const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 const GOLD_CSS_H = "linear-gradient(90deg, #b97a00 0%, #f7cf5a 22%, #fff1b8 45%, #d99a0b 70%, #f9c846 100%)"
 
-// Storefront artwork, in its own pixel units (2000 × 1116).
-const STAGE_W = 2000
-const STAGE_H = 1116
-const DOOR = { x: 803, y: 345, w: 394, h: 608 } // the doorway the camera flies through
-const LEAVES = { x: 800, y: 342, w: 400, h: 614 } // bounding box of both door leaves
-const LEAF = { w: 204, leftHinge: 3.5, rightHinge: 201, glass: { x: 18, y: 17, w: 166, h: 573 } }
-// The teal arch seen through the doors (artwork units, top-centre point) and
-// its twin in the parlour. The camera glides toward the first and comes to
-// rest exactly where the second rests, so the rooms dissolve into each other
-// with the arches, logos and side shelves lined up.
-const INNER_ARCH = { x: 1000, top: 450, w: 162 }
+// Palace photo, in its own pixel units (3840 × 2316).
+const STAGE_W = 3840
+const STAGE_H = 2316
+// On portrait screens keep about this much of the photo across (the
+// central bays and the golden dome) and let sky and forecourt fill the rest.
+const PORTRAIT_SPAN = 1980
+// The arch beneath the golden dome (photo units, top-centre point) and its
+// twin in the parlour. The camera glides toward the first and comes to rest
+// exactly where the second rests, so the scenes dissolve into each other
+// with the arches and logos lined up.
+const INNER_ARCH = { x: 1997, top: 1455, w: 260 }
 const PARLOUR_ARCH = { x: 800, top: 380, w: 420 }
 const LOGO_RATIO = 375 / 578
-// King logo centred on the teal wall inside the store, and where it ends up
-// (on top of the parlour's logo) once the rooms have dissolved into each other.
-const WALL_LOGO = { top: 492, w: 100 }
-const WALL_LOGO_END = { top: 459, w: 65 }
-// The store's own shelves (artwork units): products hop onto them during the walk-in.
-const SHELF_ROWS = [535, 583, 631] // tops of the three gold shelves in each side arch
-const LEFT_SHELF_X = [826, 866] // tubs (left arch, right of the door post)
-const RIGHT_SHELF_X = [1122, 1143, 1164, 1185] // bars (right arch, left of the door post)
-const POP = 0.07 // scroll progress each product takes to hop into place
+// King banner hung from the parapet above the arch.
+const BANNER = { x: INNER_ARCH.x, top: 1236, w: 236, h: 214 }
+// The brightest bulbs on the facade (found in the photo), which twinkle.
+const TWINKLES = [[3422,1031],[2956,1072],[1619,1488],[1251,1497],[2856,1702],[2142,929],[1450,1122],[2855,1133],[498,1529],[2264,1531],[1975,1541],[2981,1702],[1296,1703],[2612,1703],[2112,1704],[2366,1704],[489,1288],[3446,1361],[2771,1519],[2639,1521],[1428,1552],[953,1702],[1903,1703],[2256,1705],[1477,1706],[1597,1716],[1779,1722],[3451,1483],[2510,1524],[1142,1703],[1826,1613],[838,1701],[1575,1184],[1701,1625],[1795,1495],[2904,1382],[2481,1705],[2732,1705],[2907,1497],[747,1555],[266,1717],[937,1549]]
 
-type ShelfItem = { src: string; cx: number; bottom: number; height: number; ratio: number; start: number }
-function shelfItems(p: KingHeroProducts): ShelfItem[] {
-  const left: Omit<ShelfItem, "start">[] = []
-  const right: Omit<ShelfItem, "start">[] = []
-  SHELF_ROWS.forEach((y, row) => {
-    LEFT_SHELF_X.forEach((x, i) => {
-      const src = p.tubs.length ? p.tubs[(row * 2 + i) % p.tubs.length] : null
-      if (src) left.push({ src, cx: x, bottom: y, height: 42, ratio: TUB_RATIO })
-    })
-    RIGHT_SHELF_X.forEach((x, i) => {
-      if (row === 0 && i === 0) return // the top shelf is narrower under the arch
-      const src = p.bars.length ? p.bars[(i + row) % p.bars.length] : null
-      if (src) right.push({ src, cx: x, bottom: y, height: 44, ratio: BAR_RATIO })
-    })
-  })
-  // alternate sides so the shelves fill up like a little dance
-  const order: Omit<ShelfItem, "start">[] = []
-  for (let i = 0; i < Math.max(left.length, right.length); i++) {
-    if (left[i]) order.push(left[i])
-    if (right[i]) order.push(right[i])
-  }
-  return order.map((it, i) => ({ ...it, start: 0.2 + (i / Math.max(1, order.length - 1)) * 0.3 }))
-}
-
-// Sprinkles that burst out of the doorway as it opens (deterministic, so scrolling back rewinds them)
+// Sprinkles that burst out of the arch as the camera nears it (deterministic,
+// so scrolling back rewinds them). Sized relative to the arch.
+const CONFETTI_U = INNER_ARCH.w / 162
 const CONFETTI = (() => {
   let seed = 7
   const rand = () => {
@@ -189,16 +165,17 @@ const CONFETTI = (() => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+  const u = CONFETTI_U
   const colors = ["#fece51", "#f9c0d1", "#bee3dd", "#00799b", "#fef8e6", "#d9ccf2", "#ff9f6e", "#e2457f"]
   return Array.from({ length: 96 }, () => {
-    const ox = 1000 + (rand() - 0.5) * 300
-    const side = ox < 1000 ? -1 : 1
+    const dx = (rand() - 0.5) * 300
+    const side = dx < 0 ? -1 : 1
     return {
-      ox,
-      oy: 560 + rand() * 260,
-      vx: side * (120 + rand() * 620) + (rand() - 0.5) * 160,
-      vy: -(220 + rand() * 420),
-      g: 820 + rand() * 300,
+      ox: INNER_ARCH.x + dx * u,
+      oy: INNER_ARCH.top + (110 + rand() * 260) * u,
+      vx: (side * (120 + rand() * 620) + (rand() - 0.5) * 160) * u,
+      vy: -(220 + rand() * 420) * u,
+      g: (820 + rand() * 300) * u,
       start: 0.13 + rand() * 0.2,
       rod: rand() < 0.68,
       color: colors[Math.floor(rand() * colors.length)],
@@ -208,10 +185,6 @@ const CONFETTI = (() => {
   })
 })()
 
-const LANTERNS = [
-  { x: 408, y: 498, r: 90 },
-  { x: 1590, y: 505, r: 90 },
-]
 // Interior (parlour) stage, scaled to cover the viewport
 const INT_W = 1600
 const INT_H = 1000
@@ -251,16 +224,13 @@ export default function KingStoreHero({
 }: KingStoreHeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const fireworksRef = useRef<HTMLCanvasElement>(null)
   const stillRef = useRef<HTMLImageElement>(null)
   const interiorRef = useRef<HTMLDivElement>(null)
-  const leftDoorRef = useRef<HTMLDivElement>(null)
-  const rightDoorRef = useRef<HTMLDivElement>(null)
-  const doorGlowRef = useRef<HTMLDivElement>(null)
+  const archGlowRef = useRef<HTMLDivElement>(null)
+  const creditRef = useRef<HTMLAnchorElement>(null)
   const petalsRef = useRef<HTMLDivElement>(null)
   const flashRef = useRef<HTMLDivElement>(null)
-  const innerLogoRef = useRef<HTMLDivElement>(null)
-  const shelfRef = useRef<SVGGElement>(null)
   const confettiRef = useRef<HTMLDivElement>(null)
   const introRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLDivElement>(null)
@@ -298,15 +268,8 @@ export default function KingStoreHero({
       Boolean(document.getElementById("king-mobile-nav")) ||
       (event.target instanceof Element && Boolean(event.target.closest("header")))
 
-    // Living storefront (WebGL wind). Falls back to the still <img>.
-    const wind = canvasRef.current ? createWindScene(canvasRef.current, art.storefront, art.windMask) : null
-    if (wind) {
-      wind.ready.then((ok) => {
-        if (!ok) return
-        wind.draw(performance.now() / 1000)
-        if (canvasRef.current) canvasRef.current.style.opacity = "1"
-      })
-    }
+    // Fireworks over the palace (only stepped while the sky is on screen).
+    const fireworks = !reduceMotion && fireworksRef.current ? createFireworks(fireworksRef.current) : null
 
     // ── layout (recomputed on resize) ─────────────────────────
     let vw = 1
@@ -324,10 +287,10 @@ export default function KingStoreHero({
     function measure() {
       vw = section!.clientWidth || window.innerWidth
       vh = section!.clientHeight || window.innerHeight
-      // Cover on landscape screens; on portrait screens keep ~1030px of the
-      // artwork across (doors, windows, potted flowers) and let sky and
-      // paving fill above and below.
-      s = Math.max(vw / STAGE_W, Math.min(vh / STAGE_H, vw / 1030))
+      // Cover on landscape screens; on portrait screens keep the central
+      // bays and the golden dome across and let sky and forecourt fill
+      // above and below.
+      s = Math.max(vw / STAGE_W, Math.min(vh / STAGE_H, vw / PORTRAIT_SPAN))
       tx = (vw - STAGE_W * s) / 2
       ty = (vh - STAGE_H * s) * (STAGE_H * s < vh ? 0.3 : 0.35)
       si = Math.max(vw / INT_W, vh / INT_H)
@@ -336,19 +299,18 @@ export default function KingStoreHero({
       startY = ty + INNER_ARCH.top * s
       restX = vw / 2 + (PARLOUR_ARCH.x - INT_W / 2) * si
       restY = vh / 2 + (PARLOUR_ARCH.top - INT_H / 2) * si
-      // Feather the artwork's top and bottom edge into sky / paving when they show.
+      // Feather the photo's top and bottom edge into sky / forecourt when they show.
       const feather =
         STAGE_H * s < vh - 1 ? "linear-gradient(180deg, transparent 0, #000 5%, #000 90%, transparent 100%)" : "none"
-      for (const el of [canvasRef.current, stillRef.current]) {
-        if (!el) continue
-        el.style.maskImage = feather
-        el.style.webkitMaskImage = feather
+      if (stillRef.current) {
+        stillRef.current.style.maskImage = feather
+        stillRef.current.style.webkitMaskImage = feather
       }
       rendered = -1
     }
 
     // ── scene ─────────────────────────────────────────────────
-    // One continuous camera move: a gentle approach while the doors open,
+    // One continuous camera move: a gentle approach while the arch warms up,
     // then an even-paced glide (log-space, so the speed feels constant)
     // that comes to rest on the inner arch.
     function zoomAt(p: number) {
@@ -359,7 +321,7 @@ export default function KingStoreHero({
     }
 
     function render(p: number) {
-      const door = easeInOutCubic(range(p, 0.06, 0.42))
+      const open = easeInOutCubic(range(p, 0.06, 0.42))
       const zoom = zoomAt(p)
       const S = s * zoom
       // The inner arch drifts from where it starts to where the parlour arch
@@ -376,47 +338,8 @@ export default function KingStoreHero({
         stage.style.visibility = fade <= 0.001 ? "hidden" : "visible"
       }
 
-      const angle = door * 96
-      if (leftDoorRef.current) leftDoorRef.current.style.transform = `rotateY(${angle}deg)`
-      if (rightDoorRef.current) rightDoorRef.current.style.transform = `rotateY(${-angle}deg)`
-      for (const leaf of [leftDoorRef.current, rightDoorRef.current]) {
-        const glass = leaf?.firstElementChild as HTMLElement | null
-        if (glass) glass.style.opacity = String(Math.sin(door * Math.PI) * 0.9)
-      }
-      if (doorGlowRef.current) doorGlowRef.current.style.opacity = String(door)
-      const logo = innerLogoRef.current
-      if (logo) {
-        // Pops onto the teal wall with a bounce as the doors open…
-        const popT = range(p, 0.12, 0.3)
-        logo.style.opacity = String(smooth(range(p, 0.1, 0.18)))
-        const pop = 0.35 + 0.65 * backOut(popT)
-        // …and during the dissolve glides up into the parlour logo's place,
-        // so only one logo is ever seen.
-        const m = easeInOutSine(range(p, 0.5, 0.74))
-        const k = 1 + (WALL_LOGO_END.w / WALL_LOGO.w - 1) * m
-        const fromY = WALL_LOGO.top + (WALL_LOGO.w * LOGO_RATIO) / 2
-        const toY = WALL_LOGO_END.top + (WALL_LOGO_END.w * LOGO_RATIO) / 2
-        logo.style.transform = `translateY(${(toY - fromY) * m}px) scale(${k * pop})`
-        const rays = logo.firstElementChild as SVGElement | null
-        if (rays) rays.style.opacity = String(1 - smooth(range(p, 0.5, 0.64)))
-      }
-
-      // Products hop onto the shelves one after another.
-      const shelf = shelfRef.current
-      if (shelf) {
-        for (const el of Array.from(shelf.children) as SVGGElement[]) {
-          const start = Number(el.dataset.start)
-          const t = range(p, start, start + POP)
-          const cx = Number(el.dataset.cx)
-          const b = Number(el.dataset.b)
-          const k = t <= 0 ? 0.001 : backOut(t)
-          const lift = (1 - smooth(t)) * 14
-          el.setAttribute("transform", `translate(${cx} ${b - lift}) scale(${k}) translate(${-cx} ${-b})`)
-          el.style.opacity = t > 0 ? "1" : "0"
-        }
-      }
-
-      // Sprinkles burst out of the doorway toward the camera.
+      if (archGlowRef.current) archGlowRef.current.style.opacity = String(0.35 + 0.65 * open)
+      // Sprinkles burst out of the arch toward the camera.
       const confetti = confettiRef.current
       if (confetti) {
         const kids = confetti.children
@@ -435,6 +358,7 @@ export default function KingStoreHero({
         }
       }
       if (petalsRef.current) petalsRef.current.style.opacity = String(1 - range(p, 0.25, 0.5))
+      if (fireworksRef.current) fireworksRef.current.style.opacity = String(1 - smooth(range(p, 0.16, 0.4)))
 
       const interior = interiorRef.current
       if (interior) {
@@ -457,6 +381,12 @@ export default function KingStoreHero({
         introRef.current.style.filter = `blur(${(1 - t) * 8}px)`
       }
       if (hintRef.current) hintRef.current.style.opacity = started ? "0" : "1"
+      if (creditRef.current) {
+        const show = p < 0.2
+        creditRef.current.style.opacity = show ? "1" : "0"
+        creditRef.current.style.pointerEvents = show ? "auto" : "none"
+        creditRef.current.tabIndex = show ? 0 : -1
+      }
 
       if (finaleRef.current) {
         const t = easeOutCubic(range(p, 0.86, 0.99))
@@ -614,8 +544,8 @@ export default function KingStoreHero({
         render(current)
         rendered = current
       }
-      // The wind only needs drawing while the storefront is on screen.
-      if (wind && inView && current < 0.88 && !document.hidden) wind.draw(now / 1000)
+      // Fireworks only need stepping while the sky is on screen.
+      if (fireworks && inView && current < 0.4 && !document.hidden) fireworks.step(dt)
       rafId = requestAnimationFrame(frame)
     }
 
@@ -640,7 +570,6 @@ export default function KingStoreHero({
       return () => {
         ro.disconnect()
         io.disconnect()
-        wind?.dispose()
       }
     }
 
@@ -674,20 +603,19 @@ export default function KingStoreHero({
       window.removeEventListener("keydown", onKeyDown)
       window.removeEventListener("scroll", onScroll)
       cancelAnimationFrame(rafId)
-      wind?.dispose()
       unlock()
       navigateHandlerRef.current = () => {}
       skipHandlerRef.current = () => {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrubDistance, art.storefront, art.windMask])
+  }, [scrubDistance])
 
   return (
     <section
       ref={sectionRef}
       data-testid="storefront-intro"
       data-lenis-prevent
-      aria-label="King Ice Cream — step inside"
+      aria-label="King Ice Cream — welcome to the palace"
       className={className}
       style={{
         position: "relative",
@@ -695,7 +623,7 @@ export default function KingStoreHero({
         minHeight: 480,
         width: "100%",
         overflow: "hidden",
-        background: SKY,
+        background: NIGHT_SKY,
         touchAction: "none",
         isolation: "isolate",
         ...style,
@@ -708,7 +636,7 @@ export default function KingStoreHero({
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
       />
 
-      {/* ── Interior: the parlour behind the doors ── */}
+      {/* ── Interior: the parlour beyond the arch ── */}
       <div
         ref={interiorRef}
         aria-hidden
@@ -726,7 +654,7 @@ export default function KingStoreHero({
         <Parlour products={items} logo={art.logo} ticker={ticker} badge={badge} />
       </div>
 
-      {/* ── Storefront ── */}
+      {/* ── Palace ── */}
       <div
         ref={stageRef}
         aria-hidden
@@ -740,178 +668,72 @@ export default function KingStoreHero({
           pointerEvents: "none",
         }}
       >
-        {/* sky above and paving below, for tall (portrait) screens */}
-        <div style={{ position: "absolute", left: -2000, right: -2000, top: -2400, height: 2500, background: `linear-gradient(180deg, #2f8fe0 0%, ${SKY} 100%)` }} />
-        <div style={{ position: "absolute", left: -2000, right: -2000, top: STAGE_H - 100, height: 2500, background: `linear-gradient(180deg, ${STONE} 0%, #ddd0be 60%)` }} />
+        {/* night sky above and forecourt below, for tall (portrait) screens */}
+        <div style={{ position: "absolute", left: -4000, right: -4000, top: -4800, height: 5000, background: `linear-gradient(180deg, #00146a 0%, ${NIGHT_SKY} 100%)` }} />
+        <div style={{ position: "absolute", left: -4000, right: -4000, top: STAGE_H - 200, height: 5000, background: NIGHT_GROUND }} />
 
-        {/* still artwork (also the fallback when WebGL is unavailable) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={stillRef}
-          src={art.storefront}
+          src={art.palace}
           alt=""
           draggable={false}
+          fetchPriority="high"
           style={{ position: "absolute", left: 0, top: 0, width: STAGE_W, height: STAGE_H, display: "block" }}
         />
-        {/* the same artwork, alive: swaying flowers and a rippling sea */}
+
+        {/* fireworks, showing only through the sky */}
         <canvas
-          ref={canvasRef}
-          width={STAGE_W}
-          height={STAGE_H}
-          style={{ position: "absolute", left: 0, top: 0, width: STAGE_W, height: STAGE_H, opacity: 0, transition: "opacity .6s ease" }}
-        />
-
-        {/* Real King products hopping onto the store's shelves */}
-        <svg
-          viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
-          width={STAGE_W}
-          height={STAGE_H}
-          style={{ position: "absolute", inset: 0, overflow: "visible", filter: "sepia(0.12) saturate(0.96) brightness(0.98)" }}
-        >
-          <g ref={shelfRef}>
-            {shelfItems(items).map((it, i) => (
-              <g key={i} data-start={it.start} data-cx={it.cx} data-b={it.bottom} style={{ opacity: 0 }}>
-                <g className="king-hero-wobble" style={{ animationDelay: `${-(i % 5) * 0.37}s` }}>
-                  <Product src={it.src} cx={it.cx} bottom={it.bottom} height={it.height} ratio={it.ratio} />
-                </g>
-              </g>
-            ))}
-          </g>
-        </svg>
-
-        {/* King logo popping onto the teal arch inside the store */}
-        <div
-          ref={innerLogoRef}
+          ref={fireworksRef}
+          width={FW_W}
+          height={FW_H}
           style={{
             position: "absolute",
-            left: INNER_ARCH.x - WALL_LOGO.w / 2,
-            top: WALL_LOGO.top,
-            width: WALL_LOGO.w,
-            height: WALL_LOGO.w * LOGO_RATIO,
-            transformOrigin: "50% 50%",
-            opacity: 0,
+            left: 0,
+            top: 0,
+            width: STAGE_W,
+            height: STAGE_H,
+            mixBlendMode: "screen",
+            maskImage: `url(${art.skyMask})`,
+            maskSize: "100% 100%",
+            WebkitMaskImage: `url(${art.skyMask})`,
+            WebkitMaskSize: "100% 100%",
           }}
-        >
-          {/* sun rays, like the sun in the logo, turning slowly behind it */}
-          <svg
-            viewBox="-100 -100 200 200"
-            width={210}
-            height={210}
-            className="king-hero-spin"
-            style={{ position: "absolute", left: "50%", top: "50%", marginLeft: -105, marginTop: -105 }}
-          >
-            {Array.from({ length: 16 }, (_, i) => (
-              <polygon
-                key={i}
-                points="-3.5,-48 3.5,-48 1.2,-82 -1.2,-82"
-                fill={i % 2 ? "#fef8e6" : "#fece51"}
-                opacity={0.6}
-                transform={`rotate(${i * 22.5})`}
-              />
-            ))}
-          </svg>
-          <div
-            className="king-hero-flicker"
-            style={{
-              position: "absolute",
-              inset: -34,
-              borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(255,236,180,0.55) 0%, rgba(255,214,120,0.18) 40%, rgba(255,214,120,0) 70%)",
-              mixBlendMode: "screen",
-            }}
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={art.logo}
-            alt=""
-            draggable={false}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", filter: "drop-shadow(0 2px 4px rgba(0,20,28,0.45))" }}
-          />
-        </div>
+        />
 
-        {/* lantern glow */}
-        {LANTERNS.map((l) => (
-          <div
-            key={l.x}
-            className="king-hero-flicker"
+        {/* bulbs along the facade twinkling */}
+        {TWINKLES.map(([x, y], i) => (
+          <span
+            key={i}
+            className="king-hero-twinkle"
             style={{
-              position: "absolute",
-              left: l.x - l.r,
-              top: l.y - l.r,
-              width: l.r * 2,
-              height: l.r * 2,
-              borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(255,226,150,0.65) 0%, rgba(255,200,90,0.22) 35%, rgba(255,200,90,0) 70%)",
-              mixBlendMode: "screen",
-              animationDelay: l.x > 1000 ? "-1.3s" : "0s",
+              left: x - 40,
+              top: y - 40,
+              animationDelay: `${-((i * 0.73) % 3.4).toFixed(2)}s`,
+              animationDuration: `${2.6 + (i % 5) * 0.35}s`,
             }}
           />
         ))}
 
-        {/* brand tagline on the teal fascia */}
-        {tagline && (
-          <svg viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} width={STAGE_W} height={STAGE_H} style={{ position: "absolute", inset: 0 }}>
-            <defs>
-              <linearGradient id="kg-tagline-gold" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#fff1b8" />
-                <stop offset="0.45" stopColor="#f3c552" />
-                <stop offset="1" stopColor="#c48a12" />
-              </linearGradient>
-              <filter id="kg-tagline-shadow" x="-10%" y="-40%" width="120%" height="180%">
-                <feDropShadow dx="0" dy="2" stdDeviation="1.5" floodColor="#00242f" floodOpacity="0.55" />
-              </filter>
-            </defs>
-            {tagline.map((text, i) => (
-              <text
-                key={i}
-                x={i === 0 ? 630 : 1362}
-                y={246}
-                textAnchor="middle"
-                fontFamily={SERIF}
-                fontSize={31}
-                fontWeight={700}
-                letterSpacing={6}
-                fill="url(#kg-tagline-gold)"
-                filter="url(#kg-tagline-shadow)"
-              >
-                {text}
-              </text>
-            ))}
-          </svg>
-        )}
-
-        {/* Glass doors (3D), cut from the artwork */}
+        {/* warm light deep inside the arch, brightening as we approach */}
         <div
+          ref={archGlowRef}
           style={{
             position: "absolute",
-            left: LEAVES.x,
-            top: LEAVES.y,
-            width: LEAVES.w,
-            height: LEAVES.h,
-            perspective: 1100,
-            perspectiveOrigin: "50% 50%",
-          }}
-        >
-          <DoorLeaf side="left" src={art.doorLeft} leafRef={leftDoorRef} />
-          <DoorLeaf side="right" src={art.doorRight} leafRef={rightDoorRef} />
-        </div>
-
-        {/* Warm light from inside as the doors open */}
-        <div
-          ref={doorGlowRef}
-          style={{
-            position: "absolute",
-            left: DOOR.x - 300,
-            top: DOOR.y - 160,
-            width: DOOR.w + 600,
-            height: DOOR.h + 400,
-            background: "radial-gradient(ellipse 34% 40% at 50% 52%, rgba(255,232,170,0.5), rgba(255,210,120,0.16) 50%, rgba(255,210,120,0) 75%)",
+            left: INNER_ARCH.x - INNER_ARCH.w * 1.4,
+            top: INNER_ARCH.top - INNER_ARCH.w * 0.5,
+            width: INNER_ARCH.w * 2.8,
+            height: INNER_ARCH.w * 2.2,
+            background: "radial-gradient(ellipse 30% 36% at 50% 52%, rgba(255,236,180,0.6), rgba(255,206,110,0.2) 50%, rgba(255,206,110,0) 75%)",
             mixBlendMode: "screen",
-            opacity: 0,
+            opacity: 0.35,
           }}
         />
 
-        {/* Sprinkles bursting out of the doorway */}
+        {/* King banner hung from the parapet above the arch */}
+        <PalaceBanner logo={art.logo} tagline={tagline} />
+
+        {/* Sprinkles bursting out of the arch */}
         <div ref={confettiRef} style={{ position: "absolute", left: 0, top: 0 }}>
           {CONFETTI.map((c, i) => (
             <span key={i} style={{ position: "absolute", left: 0, top: 0, opacity: 0, willChange: "transform" }}>
@@ -919,11 +741,11 @@ export default function KingStoreHero({
                 className="king-hero-confetti"
                 style={{
                   display: "block",
-                  width: c.rod ? 20 : 10,
-                  height: c.rod ? 6 : 10,
-                  marginLeft: c.rod ? -10 : -5,
-                  marginTop: c.rod ? -3 : -5,
-                  borderRadius: c.rod ? 3 : "50%",
+                  width: (c.rod ? 20 : 10) * CONFETTI_U,
+                  height: (c.rod ? 6 : 10) * CONFETTI_U,
+                  marginLeft: (c.rod ? -10 : -5) * CONFETTI_U,
+                  marginTop: (c.rod ? -3 : -5) * CONFETTI_U,
+                  borderRadius: c.rod ? 3 * CONFETTI_U : "50%",
                   background: c.color,
                   boxShadow: "0 1px 2px rgba(0,0,0,0.18)",
                   rotate: `${c.rot}deg`,
@@ -936,7 +758,7 @@ export default function KingStoreHero({
         </div>
       </div>
 
-      {/* Drifting bougainvillea petals */}
+      {/* Drifting marigold and rose petals */}
       <div ref={petalsRef} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}>
         {PETALS.map((pt, i) => (
           <span
@@ -976,7 +798,7 @@ export default function KingStoreHero({
         }}
       />
 
-      {/* ── Intro copy (in front of the store) ── */}
+      {/* ── Intro copy (in front of the palace) ── */}
       <div
         ref={introRef}
         style={{
@@ -1145,6 +967,10 @@ export default function KingStoreHero({
         )}
       </div>
 
+      <a ref={creditRef} href={PHOTO_CREDIT.href} target="_blank" rel="noopener noreferrer" className="king-hero-credit">
+        {PHOTO_CREDIT.text}
+      </a>
+
       {showSkip && (
         <button ref={skipRef} type="button" onClick={() => skipHandlerRef.current()} className="king-hero-skip" data-testid="intro-skip">
           Skip intro
@@ -1169,171 +995,169 @@ export default function KingStoreHero({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Door leaf: the gold frame cut from the artwork, plus a glass
-// sheen that only shows while the door is moving.
+// King banner: teal silk with gold trim, the logo and the tagline,
+// hung from the palace parapet above the arch and swaying gently.
 // ─────────────────────────────────────────────────────────────
-function DoorLeaf({
-  side,
-  src,
-  leafRef,
-}: {
-  side: "left" | "right"
-  src: string
-  leafRef: React.RefObject<HTMLDivElement | null>
-}) {
-  const isLeft = side === "left"
+function PalaceBanner({ logo, tagline }: { logo: string; tagline: [string, string] | false }) {
+  const { x, top, w, h } = BANNER
+  const tail = 30 // depth of the swallowtail cut
+  const outline = `M0 0 H${w} V${h} L${w / 2} ${h - tail} L0 ${h} Z`
+  const inner = `M10 10 H${w - 10} V${h - 12} L${w / 2} ${h - tail - 10} L10 ${h - 12} Z`
   return (
-    <div
-      ref={leafRef}
-      style={{
-        position: "absolute",
-        top: 0,
-        left: isLeft ? 0 : LEAVES.w - LEAF.w,
-        width: LEAF.w,
-        height: LEAVES.h,
-        transformOrigin: `${isLeft ? LEAF.leftHinge : LEAF.rightHinge}px 50%`,
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          left: LEAF.glass.x,
-          top: LEAF.glass.y,
-          width: LEAF.glass.w,
-          height: LEAF.glass.h,
-          background:
-            "linear-gradient(115deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.06) 26%, rgba(255,255,255,0) 42%, rgba(255,255,255,0.16) 55%, rgba(255,255,255,0) 64%), rgba(220,235,240,0.12)",
-          opacity: 0,
-        }}
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
+    <div className="king-hero-banner" style={{ position: "absolute", left: x - w / 2, top, width: w, height: h + 16 }}>
+      <svg viewBox={`0 -16 ${w} ${h + 16}`} width={w} height={h + 16} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        <defs>
+          <linearGradient id="kb-silk" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#043f4f" />
+            <stop offset="0.18" stopColor="#0b7c94" />
+            <stop offset="0.5" stopColor="#0a6a80" />
+            <stop offset="0.82" stopColor="#0b7c94" />
+            <stop offset="1" stopColor="#043f4f" />
+          </linearGradient>
+          <linearGradient id="kb-gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff1b8" />
+            <stop offset="0.45" stopColor="#f3c552" />
+            <stop offset="1" stopColor="#b97a00" />
+          </linearGradient>
+          <linearGradient id="kb-light" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity="0.35" />
+            <stop offset="0.35" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#ffcf6a" stopOpacity="0.22" />
+          </linearGradient>
+          <filter id="kb-shadow" x="-20%" y="-10%" width="140%" height="130%">
+            <feDropShadow dx="0" dy="8" stdDeviation="8" floodColor="#1a0b00" floodOpacity="0.55" />
+          </filter>
+        </defs>
+        {/* gilded rod and cords */}
+        <rect x={-14} y={-14} width={w + 28} height={10} rx={5} fill="url(#kb-gold)" />
+        <circle cx={-16} cy={-9} r={8} fill="url(#kb-gold)" />
+        <circle cx={w + 16} cy={-9} r={8} fill="url(#kb-gold)" />
+        <g filter="url(#kb-shadow)">
+          <path d={outline} fill="url(#kb-silk)" />
+          {/* folds in the silk */}
+          {[0.22, 0.4, 0.6, 0.78].map((f) => (
+            <path key={f} d={`M${w * f} 0 V${h - tail * 0.6}`} stroke="#000" strokeOpacity="0.14" strokeWidth={6} />
+          ))}
+          <path d={inner} fill="none" stroke="url(#kb-gold)" strokeWidth={4} />
+          <path d={outline} fill="url(#kb-light)" />
+        </g>
+        <rect x={w / 2 - 70} y={24} width={140} height={140 * LOGO_RATIO + 14} rx={14} fill={MILK} />
+        <image href={logo} x={w / 2 - 63} y={31} width={126} height={126 * LOGO_RATIO} preserveAspectRatio="xMidYMid meet" />
+        {tagline &&
+          tagline.map((line, i) => (
+            <text key={i} x={w / 2} y={150 + i * 21} textAnchor="middle" fontFamily={SERIF} fontSize={16} fontWeight={700} letterSpacing={2.5} fill="url(#kb-gold)">
+              {line}
+            </text>
+          ))}
+        {/* tassels */}
+        {[0, w].map((tx) => (
+          <g key={tx} transform={`translate(${tx} ${h - 2})`}>
+            <circle r={6} fill="url(#kb-gold)" />
+            <path d="M-5 4 L0 34 L5 4 Z" fill="url(#kb-gold)" />
+          </g>
+        ))}
+      </svg>
     </div>
   )
 }
 
 // ─────────────────────────────────────────────────────────────
-// WebGL wind: sways foliage and ripples the sea using a mask.
+// Fireworks: rockets rise behind the palace (the sky mask hides them
+// until they clear the roofline) and burst in King's colours. Drawn on
+// a quarter-resolution canvas with additive light and fading trails.
 // ─────────────────────────────────────────────────────────────
-const VERT = `
-attribute vec2 aPos;
-varying vec2 vUv;
-void main() {
-  vUv = aPos * 0.5 + 0.5;
-  gl_Position = vec4(aPos, 0.0, 1.0);
-}`
+const FW_W = 960
+const FW_H = 579
+const FW_COLORS = [
+  ["#ffd36b", "#fff1b8"],
+  ["#ff8fc2", "#ffe0ee"],
+  ["#5fe0ff", "#e6fbff"],
+  ["#ffb347", "#fff1b8"],
+  ["#fef8e6", "#ffd36b"],
+]
 
-const FRAG = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform sampler2D uImg;
-uniform sampler2D uMask;
-uniform float uTime;
-uniform vec2 uRes;
-varying vec2 vUv;
-void main() {
-  vec2 px = vUv * uRes;
-  vec2 m = texture2D(uMask, vUv).rg;
-  float t = uTime;
-  // Foliage: slow gusts rolling across the scene + leaf-level flutter.
-  float gust = 0.55 + 0.45 * sin(t * 0.55 - px.x * 0.0025) * sin(t * 0.31 + 1.7);
-  float sway = sin(t * 1.35 + px.y * 0.035 + px.x * 0.008) + 0.45 * sin(t * 2.9 + px.x * 0.06 + px.y * 0.025);
-  float flutter = sin(t * 4.3 + px.x * 0.21 + px.y * 0.17) * 0.35;
-  vec2 off = vec2((sway * gust + flutter) * 2.6, (cos(t * 1.9 + px.x * 0.03) * 0.6 + flutter * 0.6)) * m.r;
-  // Sea: gentle horizontal drift and vertical ripple.
-  off += vec2(sin(t * 0.9 + px.y * 0.35) * 0.9, sin(t * 2.2 + px.x * 0.045 + px.y * 0.6) * 1.1) * m.g;
-  vec4 c = texture2D(uImg, (px - off) / uRes);
-  // Sun glints on the water, broken up so they never read as a grid.
-  float g = sin(px.x * 0.19 + t * 1.6 + sin(px.y * 0.11) * 3.0) * sin(px.y * 0.73 - t * 1.1 + px.x * 0.02);
-  float patch = smoothstep(0.35, 1.0, sin(px.x * 0.013 + px.y * 0.05 + t * 0.35) * sin(px.x * 0.031 - t * 0.2 + 1.3));
-  c.rgb += pow(max(g, 0.0), 24.0) * 0.5 * patch * m.g;
-  gl_FragColor = vec4(c.rgb, 1.0);
-}`
+type Rocket = { x: number; y: number; vy: number; burstAt: number; colors: string[] }
+type Spark = { x: number; y: number; vx: number; vy: number; life: number; age: number; color: string }
 
-function createWindScene(canvas: HTMLCanvasElement, imgSrc: string, maskSrc: string) {
-  let gl: WebGLRenderingContext | null = null
-  try {
-    gl = canvas.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false }) as WebGLRenderingContext | null
-  } catch {
-    gl = null
-  }
-  if (!gl) return null
-  const g = gl
+function createFireworks(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d")
+  const rockets: Rocket[] = []
+  const sparks: Spark[] = []
+  let untilNext = 0.4
+  const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
-  const compile = (type: number, src: string) => {
-    const sh = g.createShader(type)!
-    g.shaderSource(sh, src)
-    g.compileShader(sh)
-    return g.getShaderParameter(sh, g.COMPILE_STATUS) ? sh : null
-  }
-  const vs = compile(g.VERTEX_SHADER, VERT)
-  const fs = compile(g.FRAGMENT_SHADER, FRAG)
-  if (!vs || !fs) return null
-  const prog = g.createProgram()!
-  g.attachShader(prog, vs)
-  g.attachShader(prog, fs)
-  g.linkProgram(prog)
-  if (!g.getProgramParameter(prog, g.LINK_STATUS)) return null
-  g.useProgram(prog)
-
-  const buf = g.createBuffer()
-  g.bindBuffer(g.ARRAY_BUFFER, buf)
-  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW)
-  const aPos = g.getAttribLocation(prog, "aPos")
-  g.enableVertexAttribArray(aPos)
-  g.vertexAttribPointer(aPos, 2, g.FLOAT, false, 0, 0)
-  const uTime = g.getUniformLocation(prog, "uTime")
-  g.uniform2f(g.getUniformLocation(prog, "uRes"), canvas.width, canvas.height)
-  g.uniform1i(g.getUniformLocation(prog, "uImg"), 0)
-  g.uniform1i(g.getUniformLocation(prog, "uMask"), 1)
-
-  let ok = false
-  let disposed = false
-  const load = (src: string, unit: number) =>
-    new Promise<boolean>((resolve) => {
-      const img = new Image()
-      img.decoding = "async"
-      img.onload = () => {
-        if (disposed) return resolve(false)
-        const tex = g.createTexture()
-        g.activeTexture(g.TEXTURE0 + unit)
-        g.bindTexture(g.TEXTURE_2D, tex)
-        g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true)
-        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img)
-        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR)
-        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR)
-        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE)
-        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE)
-        resolve(true)
-      }
-      img.onerror = () => resolve(false)
-      img.src = src
+  function launch() {
+    rockets.push({
+      x: rand(90, FW_W - 90),
+      y: rand(400, 470),
+      vy: -rand(240, 300),
+      burstAt: rand(70, 220),
+      colors: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)],
     })
-
-  const ready = Promise.all([load(imgSrc, 0), load(maskSrc, 1)]).then(([a, b]) => (ok = a && b && !disposed))
-
-  return {
-    ready,
-    draw(time: number) {
-      if (!ok) return
-      g.uniform1f(uTime, time % 1000)
-      g.drawArrays(g.TRIANGLE_STRIP, 0, 4)
-    },
-    dispose() {
-      disposed = true
-      ok = false
-      g.getExtension("WEBGL_lose_context")?.loseContext()
-    },
   }
+
+  function burst(r: Rocket) {
+    const n = Math.floor(rand(70, 110))
+    const speed = rand(70, 120)
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rand(-0.05, 0.05)
+      const v = speed * rand(0.55, 1)
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(1.3, 2.1), age: 0, color: i % 4 ? r.colors[0] : r.colors[1] })
+    }
+  }
+
+  function step(dt: number) {
+    if (!ctx || dt <= 0) return
+    untilNext -= dt
+    if (untilNext <= 0) {
+      launch()
+      if (Math.random() < 0.35) launch()
+      untilNext = rand(0.9, 1.8)
+    }
+    // fade what was drawn before, leaving trails
+    ctx.globalCompositeOperation = "destination-out"
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(1, dt * 7)})`
+    ctx.fillRect(0, 0, FW_W, FW_H)
+    ctx.globalCompositeOperation = "lighter"
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i]
+      r.y += r.vy * dt
+      r.vy += 60 * dt
+      ctx.fillStyle = "#fff1b8"
+      ctx.beginPath()
+      ctx.arc(r.x, r.y, 1.6, 0, Math.PI * 2)
+      ctx.fill()
+      if (r.y <= r.burstAt || r.vy >= -40) {
+        burst(r)
+        rockets.splice(i, 1)
+      }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i]
+      sp.age += dt
+      if (sp.age >= sp.life) {
+        sparks.splice(i, 1)
+        continue
+      }
+      const drag = Math.pow(0.35, dt)
+      sp.vx *= drag
+      sp.vy = sp.vy * drag + 42 * dt
+      sp.x += sp.vx * dt
+      sp.y += sp.vy * dt
+      const fade = 1 - sp.age / sp.life
+      ctx.globalAlpha = fade * (0.75 + Math.random() * 0.25)
+      ctx.fillStyle = sp.color
+      ctx.beginPath()
+      ctx.arc(sp.x, sp.y, 1.1 + fade * 0.9, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+
+  return { step }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Parlour interior (1600 × 1000 units): cream marble, teal arches
-// and gold, matching the store seen through the windows.
-// ─────────────────────────────────────────────────────────────
 function rotate<T>(list: T[], by: number): T[] {
   if (list.length === 0) return list
   const n = by % list.length
@@ -1533,18 +1357,18 @@ function Parlour({
 
 // Petals start near the bougainvillea on both sides of the scene.
 const PETALS = [
-  { x: 4, size: 12, color: "#d6247f", dur: 13, delay: -2, drift: 14 },
-  { x: 10, size: 10, color: "#ef5aa8", dur: 16, delay: -9, drift: 10 },
-  { x: 16, size: 9, color: "#f28a2e", dur: 12, delay: -5, drift: 16 },
-  { x: 22, size: 11, color: "#b5179e", dur: 15, delay: -12, drift: 8 },
-  { x: 7, size: 8, color: "#ff7ab8", dur: 18, delay: -15, drift: 18 },
-  { x: 28, size: 9, color: "#e04f97", dur: 14, delay: -7, drift: 12 },
-  { x: 72, size: 10, color: "#f07c22", dur: 14, delay: -3, drift: -12 },
-  { x: 78, size: 12, color: "#d6247f", dur: 17, delay: -10, drift: -16 },
-  { x: 84, size: 9, color: "#ff8fc2", dur: 12, delay: -6, drift: -9 },
-  { x: 90, size: 11, color: "#c2188a", dur: 15, delay: -13, drift: -14 },
-  { x: 95, size: 8, color: "#f59a3d", dur: 19, delay: -1, drift: -18 },
-  { x: 66, size: 9, color: "#e85aa6", dur: 16, delay: -11, drift: -10 },
+  { x: 4, size: 12, color: "#f77f00", dur: 13, delay: -2, drift: 14 },
+  { x: 10, size: 10, color: "#ffb627", dur: 16, delay: -9, drift: 10 },
+  { x: 16, size: 9, color: "#e63946", dur: 12, delay: -5, drift: 16 },
+  { x: 22, size: 11, color: "#ff9f1c", dur: 15, delay: -12, drift: 8 },
+  { x: 7, size: 8, color: "#ffd166", dur: 18, delay: -15, drift: 18 },
+  { x: 28, size: 9, color: "#e85d04", dur: 14, delay: -7, drift: 12 },
+  { x: 72, size: 10, color: "#f77f00", dur: 14, delay: -3, drift: -12 },
+  { x: 78, size: 12, color: "#ffb627", dur: 17, delay: -10, drift: -16 },
+  { x: 84, size: 9, color: "#e63946", dur: 12, delay: -6, drift: -9 },
+  { x: 90, size: 11, color: "#ff9f1c", dur: 15, delay: -13, drift: -14 },
+  { x: 95, size: 8, color: "#ffd166", dur: 19, delay: -1, drift: -18 },
+  { x: 66, size: 9, color: "#e85d04", dur: 16, delay: -11, drift: -10 },
 ]
 
 const KEYFRAMES = `
@@ -1585,8 +1409,29 @@ const KEYFRAMES = `
 @keyframes king-hero-spin { to { transform: rotate(360deg); } }
 .king-hero-spin { animation: king-hero-spin 22s linear infinite; }
 .king-hero-confetti { animation: king-hero-spin 1.2s linear infinite; }
-@keyframes king-hero-wobble { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
-.king-hero-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: king-hero-wobble 1.9s ease-in-out infinite; }
+@keyframes king-hero-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1) rotate(20deg); }
+  60% { opacity: 0.85; transform: scale(0.85) rotate(30deg); }
+}
+.king-hero-twinkle {
+  position: absolute; width: 80px; height: 80px; opacity: 0; mix-blend-mode: screen;
+  background:
+    radial-gradient(circle, rgba(255,248,220,1) 0 6%, rgba(255,226,150,0.55) 14%, rgba(255,214,120,0) 34%),
+    linear-gradient(90deg, transparent 48%, rgba(255,246,214,0.9) 50%, transparent 52%),
+    linear-gradient(0deg, transparent 48%, rgba(255,246,214,0.9) 50%, transparent 52%);
+  -webkit-mask-image: radial-gradient(circle, #000 0 40%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0 40%, transparent 70%);
+  animation: king-hero-twinkle 3s ease-in-out infinite;
+}
+@keyframes king-hero-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+.king-hero-banner { transform-origin: 50% 0; animation: king-hero-sway 5.5s ease-in-out infinite; }
+.king-hero-credit {
+  position: absolute; left: clamp(12px, 2.5vw, 24px); bottom: clamp(16px, 2.6vw, 24px); z-index: 3;
+  font-family: ${SANS}; font-size: 10px; font-weight: 500; letter-spacing: 0.04em;
+  color: rgba(255,246,227,0.6); text-decoration: none; transition: opacity .4s ease, color .2s ease;
+}
+.king-hero-credit:hover { color: #fff; text-decoration: underline; }
 .king-hero-hint-ring {
   display: inline-flex; align-items: center; justify-content: center;
   width: 46px; height: 46px; border-radius: 999px; color: ${YELLOW};
@@ -1625,7 +1470,8 @@ const KEYFRAMES = `
   .king-hero-btn { height: 46px; padding: 0 18px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .king-hero-hint-ring, .king-hero-flicker, .king-hero-marquee, .king-hero-spin, .king-hero-confetti, .king-hero-wobble { animation: none; }
+  .king-hero-hint-ring, .king-hero-flicker, .king-hero-marquee, .king-hero-spin, .king-hero-confetti, .king-hero-banner { animation: none; }
+  .king-hero-twinkle { animation: none; opacity: 0; }
   .king-hero-petal { display: none; }
 }
 `
