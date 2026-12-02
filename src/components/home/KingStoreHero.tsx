@@ -6,9 +6,9 @@ import { ArrowRight, ChevronDown, MapPin } from "lucide-react"
 // ─────────────────────────────────────────────────────────────
 // KING ICE CREAM — scroll-locked "welcome to the palace" hero
 //
-// Scroll input (wheel / touch / keyboard) scrubs a camera move toward
-// Mysore Palace at dusk, through the arch beneath its golden dome and
-// into the King parlour:
+// Scroll input (wheel / touch / keyboard) scrubs a camera move toward a
+// storybook Mysore Palace under a twilight sky, through the arch beneath
+// its golden dome and into the King parlour:
 //
 //   0.00 – 0.45  camera eases toward the palace, under the King banner,
 //                and the arch warms up
@@ -29,8 +29,9 @@ import { ArrowRight, ChevronDown, MapPin } from "lucide-react"
 // continues normally; scrolling back up to the top re-locks it and plays
 // the scene in reverse.
 //
-// Photo: "Front side view of Mysore Palace at Dusk" by Shivamallika,
-// CC BY-SA 4.0, via Wikimedia Commons (credited on screen).
+// The scene is adapted from "Front side view of Mysore Palace at Dusk" by
+// Shivamallika (CC BY-SA 4.0, via Wikimedia Commons): painterly palace,
+// painted sky and a reflecting pool. Credited on screen.
 // ─────────────────────────────────────────────────────────────
 
 export interface KingHeroProducts {
@@ -45,9 +46,9 @@ export interface KingHeroProducts {
 }
 
 export interface KingStoreAssets {
-  /** Palace photo (3840 × 2316). */
+  /** Palace scene, painted in an animated-storybook style (3840 × 2316). */
   palace: string
-  /** Alpha mask of the sky in the palace photo; fireworks only show through it. */
+  /** Alpha mask of the sky in the palace scene; fireworks only show through it. */
   skyMask: string
   /** King logo, shown in the palace arch, on the banner and in the parlour. */
   logo: string
@@ -102,13 +103,13 @@ export const DEFAULT_PRODUCTS: KingHeroProducts = {
 }
 
 export const DEFAULT_ASSETS: KingStoreAssets = {
-  palace: "/images/palace/mysore-palace-dusk.webp",
+  palace: "/images/palace/palace-storybook.webp",
   skyMask: "/images/palace/sky-mask.png",
   logo: "/images/store-intro/brand/king-logo.png",
 }
 
 const PHOTO_CREDIT = {
-  text: "Photo: Shivamallika · CC BY-SA 4.0",
+  text: "Based on a photo by Shivamallika · CC BY-SA 4.0",
   href: "https://commons.wikimedia.org/wiki/File:Front_side_view_of_Mysore_Palace_at_Dusk.jpg",
 }
 
@@ -119,8 +120,8 @@ const BAR_RATIO = 0.42
 // Brand palette
 const YELLOW = "#fab001"
 const CREAM = "#fff6e3"
-const NIGHT_SKY = "#012bac" // the photo's sky at its top edge
-const NIGHT_GROUND = "#060606" // and its forecourt at the bottom edge
+const NIGHT_SKY = "#201b4b" // the painted sky at its top edge
+const NIGHT_GROUND = "#4a3444" // and the reflecting pool at its bottom edge
 
 // The King website's look, used for the ending frame
 const SUN = "#fece51"
@@ -136,11 +137,11 @@ const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Rom
 const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 const GOLD_CSS_H = "linear-gradient(90deg, #b97a00 0%, #f7cf5a 22%, #fff1b8 45%, #d99a0b 70%, #f9c846 100%)"
 
-// Palace photo, in its own pixel units (3840 × 2316).
+// Palace scene, in its own pixel units (3840 × 2316).
 const STAGE_W = 3840
 const STAGE_H = 2316
-// On portrait screens keep about this much of the photo across (the
-// central bays and the golden dome) and let sky and forecourt fill the rest.
+// On portrait screens keep about this much of the scene across (the
+// central bays and the golden dome) and let sky and pool fill the rest.
 const PORTRAIT_SPAN = 1980
 // The arch beneath the golden dome (photo units, top-centre point) and its
 // twin in the parlour. The camera glides toward the first and comes to rest
@@ -151,7 +152,7 @@ const PARLOUR_ARCH = { x: 800, top: 380, w: 420 }
 const LOGO_RATIO = 375 / 578
 // King banner hung from the parapet above the arch.
 const BANNER = { x: INNER_ARCH.x, top: 1236, w: 236, h: 214 }
-// The brightest bulbs on the facade (found in the photo), which twinkle.
+// The brightest bulbs on the facade (found in the source photo), which twinkle.
 const TWINKLES = [[3422,1031],[2956,1072],[1619,1488],[1251,1497],[2856,1702],[2142,929],[1450,1122],[2855,1133],[498,1529],[2264,1531],[1975,1541],[2981,1702],[1296,1703],[2612,1703],[2112,1704],[2366,1704],[489,1288],[3446,1361],[2771,1519],[2639,1521],[1428,1552],[953,1702],[1903,1703],[2256,1705],[1477,1706],[1597,1716],[1779,1722],[3451,1483],[2510,1524],[1142,1703],[1826,1613],[838,1701],[1575,1184],[1701,1625],[1795,1495],[2904,1382],[2481,1705],[2732,1705],[2907,1497],[747,1555],[266,1717],[937,1549]]
 
 // Sprinkles that burst out of the arch as the camera nears it (deterministic,
@@ -299,7 +300,7 @@ export default function KingStoreHero({
       startY = ty + INNER_ARCH.top * s
       restX = vw / 2 + (PARLOUR_ARCH.x - INT_W / 2) * si
       restY = vh / 2 + (PARLOUR_ARCH.top - INT_H / 2) * si
-      // Feather the photo's top and bottom edge into sky / forecourt when they show.
+      // Feather the scene's top and bottom edge into sky / pool when they show.
       const feather =
         STAGE_H * s < vh - 1 ? "linear-gradient(180deg, transparent 0, #000 5%, #000 90%, transparent 100%)" : "none"
       if (stillRef.current) {
@@ -668,8 +669,8 @@ export default function KingStoreHero({
           pointerEvents: "none",
         }}
       >
-        {/* night sky above and forecourt below, for tall (portrait) screens */}
-        <div style={{ position: "absolute", left: -4000, right: -4000, top: -4800, height: 5000, background: `linear-gradient(180deg, #00146a 0%, ${NIGHT_SKY} 100%)` }} />
+        {/* night sky above and pool below, for tall (portrait) screens */}
+        <div style={{ position: "absolute", left: -4000, right: -4000, top: -4800, height: 5000, background: `linear-gradient(180deg, #120d33 0%, ${NIGHT_SKY} 100%)` }} />
         <div style={{ position: "absolute", left: -4000, right: -4000, top: STAGE_H - 200, height: 5000, background: NIGHT_GROUND }} />
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -812,7 +813,7 @@ export default function KingStoreHero({
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
-          background: "linear-gradient(180deg, rgba(0,36,47,0) 0%, rgba(0,36,47,0.45) 45%, rgba(0,36,47,0.78) 100%)",
+          background: "linear-gradient(180deg, rgba(26,16,62,0) 0%, rgba(26,16,62,0.42) 45%, rgba(26,16,62,0.74) 100%)",
           pointerEvents: "none",
         }}
       >
