@@ -91,7 +91,8 @@
 @layer base {
   :root {
     /* Font Family */
-    --font-nohemi: 'Nohemi', system-ui, sans-serif;
+    /* The site's typeface. (Named for the old Nohemi face; every heading and label reads it.) */
+    --font-nohemi: var(--font-prata), 'Prata', Georgia, 'Times New Roman', serif;
     --font-gill: 'Gill Sans', 'Gill Sans MT', 'Gill Sans Nova', 'GillSans', 'Seravek', 'Verdana', 'Trebuchet MS', sans-serif;
     
     /* Font Sizes - Premium Scale */
@@ -129,13 +130,15 @@
 @layer base {
   html {
     @apply scroll-smooth;
+    /* Prata has a single weight: never let the browser fake bold or italic. */
+    font-synthesis: none;
     /* Motion measures the collection against the native document scroller. */
     position: relative;
     overflow-x: clip;
   }
   
   body {
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-nohemi);
     font-weight: 400;
     font-size: var(--text-base);
     line-height: var(--leading-relaxed);
@@ -215,7 +218,7 @@
   
   /* Body Text - Inter */
   .font-body {
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-nohemi);
     font-weight: 400;
     line-height: var(--leading-relaxed);
   }
@@ -236,7 +239,7 @@
 
   /* Captions / Subtle Text - Inter */
   .font-caption {
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-nohemi);
     font-weight: 300;
     font-size: var(--text-sm);
     letter-spacing: var(--tracking-wide);
@@ -244,7 +247,7 @@
 
   /* Small Text - Inter */
   .font-small {
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-nohemi);
     font-weight: 400;
     font-size: var(--text-sm);
     line-height: var(--leading-normal);
@@ -262,7 +265,7 @@
   }
 
   .font-body-italic {
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-nohemi);
     font-weight: 400;
     font-style: italic;
   }
@@ -526,16 +529,16 @@ body { font-family:var(--font-nohemi); }
 html { scroll-behavior:smooth; }
 :focus-visible { outline:3px solid var(--king-yellow); outline-offset:4px; }
 ::selection { background:var(--king-yellow); color:var(--king-ink); }
-.king-display { font-family:var(--font-nohemi); font-weight:900; letter-spacing:-.035em; line-height:.98; }
-.king-label { font-family:var(--font-nohemi); font-size:.72rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+.king-display { font-family:var(--font-nohemi); font-weight:400; letter-spacing:-.012em; line-height:1.02; }
+.king-label { font-family:var(--font-nohemi); font-size:.8rem; font-weight:400; letter-spacing:.16em; text-transform:uppercase; }
 .king-shell { width:min(100% - 3rem, 1380px); margin-inline:auto; }
-.king-pill { display:inline-flex; align-items:center; justify-content:center; gap:.8rem; min-height:52px; padding:.9rem 1.5rem; border-radius:99px; background:var(--king-yellow); color:var(--king-ink); font-weight:800; font-size:.82rem; text-transform:uppercase; letter-spacing:.07em; transition:transform .25s ease, background-color .25s ease; }
+.king-pill { display:inline-flex; align-items:center; justify-content:center; gap:.8rem; min-height:52px; padding:.9rem 1.5rem; border-radius:99px; background:var(--king-yellow); color:var(--king-ink); font-weight:400; font-size:.88rem; text-transform:uppercase; letter-spacing:.08em; transition:transform .25s ease, background-color .25s ease; }
 .king-pill:hover { transform:translateY(-3px); background:#ffe27b; }
 .king-pill--outline { background:transparent; border:2px solid currentColor; color:inherit; }
 .king-pill--outline:hover { background:var(--king-yellow); color:var(--king-ink); }
 .king-header { background:var(--king-teal); color:var(--king-cream); box-shadow:0 8px 25px rgba(0,65,82,.1); }
 .king-header-inner { min-height:88px; }
-.king-nav-link { font-weight:800; font-size:.76rem; letter-spacing:.045em; text-transform:uppercase; position:relative; white-space:nowrap; }
+.king-nav-link { font-weight:400; font-size:.86rem; letter-spacing:.06em; text-transform:uppercase; position:relative; white-space:nowrap; }
 .king-nav-link::after { content:""; position:absolute; left:0; right:0; bottom:-7px; height:2px; background:var(--king-yellow); transform:scaleX(0); transform-origin:left; transition:transform .25s ease; }
 .king-nav-link:hover::after,.king-nav-link[aria-current="page"]::after { transform:scaleX(1); }
 .king-home { overflow:clip; background:var(--king-cream); }
@@ -556,7 +559,7 @@ html { scroll-behavior:smooth; }
 .king-hero-sticker { position:absolute; right:-1%; bottom:10%; width:136px; height:136px; background:var(--king-teal); border-radius:50%; color:var(--king-cream); display:grid; place-content:center; text-align:center; font-weight:900; font-size:1.05rem; line-height:1.1; transform:rotate(13deg); box-shadow:8px 10px 0 rgba(7,60,80,.12); }
 .king-sunburst { position:absolute; top:6%; left:1%; color:var(--king-ink); width:clamp(5rem,10vw,10rem); height:clamp(5rem,10vw,10rem); transform:rotate(-20deg); }
 .king-ticker { background:var(--king-teal); color:var(--king-cream); overflow:hidden; padding:1rem 0; }
-.king-ticker-track { display:flex; width:max-content; align-items:center; gap:3rem; animation:king-marquee 30s linear infinite; white-space:nowrap; font-size:clamp(1rem,2vw,1.55rem); font-weight:900; text-transform:uppercase; letter-spacing:-.025em; }
+.king-ticker-track { display:flex; width:max-content; align-items:center; gap:3rem; animation:king-marquee 30s linear infinite; white-space:nowrap; font-size:clamp(1rem,2vw,1.55rem); font-weight:900; text-transform:uppercase; letter-spacing:.02em; }
 .king-ticker-track b { color:var(--king-yellow); font-size:1.5em; }
 .king-section-heading { font-size:clamp(3.4rem,7vw,7.3rem); color:var(--king-ink); }
 .king-category-card { display:block; position:relative; min-height:470px; overflow:hidden; border-radius:35px; color:var(--king-ink); transition:transform .4s cubic-bezier(.2,.8,.2,1); }
@@ -626,10 +629,10 @@ html { scroll-behavior:smooth; }
 /* Interior pages: expressive titles with a calmer reading rhythm */
 .king-interior { overflow-x:clip; background:var(--king-cream); color:var(--king-ink); }
 .king-page-hero { position:relative; overflow:hidden; padding:clamp(9rem,15vw,14rem) 0 clamp(5rem,9vw,9rem); isolation:isolate; }
-.king-page-title { font-family:var(--font-nohemi); font-weight:900; font-size:clamp(3.7rem,7.8vw,9rem); letter-spacing:-.02em; line-height:1.02; overflow-wrap:break-word; }
+.king-page-title { font-family:var(--font-nohemi); font-weight:900; font-size:clamp(3.7rem,7.8vw,9rem); letter-spacing:-.005em; line-height:1.06; overflow-wrap:break-word; }
 .king-page-title em { font-style:normal; color:var(--king-yellow); }
-.king-page-kicker { display:block; font-family:var(--font-nohemi); font-weight:800; font-size:.75rem; letter-spacing:.18em; text-transform:uppercase; }
-.king-section-title { font-family:var(--font-nohemi); font-weight:900; font-size:clamp(2.9rem,5.6vw,6.5rem); letter-spacing:-.025em; line-height:1.04; }
+.king-page-kicker { display:block; font-family:var(--font-nohemi); font-weight:400; font-size:.82rem; letter-spacing:.18em; text-transform:uppercase; }
+.king-section-title { font-family:var(--font-nohemi); font-weight:900; font-size:clamp(2.9rem,5.6vw,6.5rem); letter-spacing:-.01em; line-height:1.08; }
 .king-section-title em { font-style:normal; color:var(--king-teal); }
 .king-prose { font-family:var(--font-nohemi); font-size:clamp(1rem,1.4vw,1.2rem); line-height:1.75; }
 .king-editorial-card { border-radius:2rem; overflow:hidden; transition:transform .35s ease; }
@@ -709,8 +712,8 @@ html { scroll-behavior:smooth; }
   font-family:var(--font-nohemi);
   font-size:clamp(2.6rem,4.15vw,5rem);
   font-weight:900;
-  letter-spacing:-.045em;
-  line-height:.99;
+  letter-spacing:-.015em;
+  line-height:1.04;
   overflow-wrap:anywhere;
   text-wrap:balance;
 }
@@ -753,7 +756,7 @@ html { scroll-behavior:smooth; }
 .story-static-card { display:grid; grid-template-columns:minmax(200px,.8fr) minmax(0,1fr); overflow:hidden; margin-bottom:1.25rem; border-radius:1.5rem; background:#fff8e6; }
 .story-static-image { display:block; min-height:230px; overflow:hidden; background:#ffcf4f; }
 .story-static-copy { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:clamp(1.3rem,3.8vw,3.5rem); }
-.story-static-copy h3 { margin:1rem 0 .8rem; font-family:var(--font-nohemi); font-size:clamp(1.7rem,3.3vw,3.2rem); font-weight:900; letter-spacing:-.04em; line-height:1.04; text-wrap:balance; }
+.story-static-copy h3 { margin:1rem 0 .8rem; font-family:var(--font-nohemi); font-size:clamp(1.7rem,3.3vw,3.2rem); font-weight:400; letter-spacing:-.012em; line-height:1.08; text-wrap:balance; }
 .story-static-copy h3 a { color:var(--story-ink); text-decoration:none; }
 .story-static-copy h3 a:hover { color:var(--story-teal); }
 .story-static-copy p { max-width:42rem; margin:0; color:rgba(7,60,80,.78); line-height:1.65; }

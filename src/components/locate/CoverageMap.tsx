@@ -106,7 +106,7 @@ export function CoverageMap({ active, className, showRoutes = true }: { active?:
       {stateLabels.map(s => {
         const p = project(s.lat, s.lon);
         const on = active === s.name;
-        return <text key={s.name} x={p.x} y={p.y} textAnchor="middle" fontSize={on ? 26 : 22} fontWeight="900" fill={on ? "#ffbf31" : "#fff8e6"} fillOpacity={on ? 1 : 0.22} style={{ fontFamily: "var(--font-nohemi)", letterSpacing: "-0.02em", transition: "all .4s ease" }}>{s.name}</text>;
+        return <text key={s.name} x={p.x} y={p.y} textAnchor="middle" fontSize={on ? 26 : 22} fontWeight="900" fill={on ? "#ffbf31" : "#fff8e6"} fillOpacity={on ? 1 : 0.22} style={{ fontFamily: "var(--font-nohemi)", letterSpacing: "0", transition: "all .4s ease" }}>{s.name}</text>;
       })}
 
       {/* Routes from HQ */}

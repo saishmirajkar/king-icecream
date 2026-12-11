@@ -141,7 +141,7 @@ export function HomeStack() {
           <Reveal delay={0.25}><Magnetic><TransitionLink href="/locate" className="king-pill king-pill--teal" data-testid="link-home-locate">Find a parlour <ArrowRight size={20}/></TransitionLink></Magnetic></Reveal>
         </div>
         <Marquee speed={1.6} className="mt-16 border-y-2 border-[#073c50]/15 py-5 md:mt-24">
-          {cities.map(c => <span key={c} className="flex items-center gap-8 pr-8 text-[clamp(1.6rem,3vw,2.6rem)] font-black uppercase tracking-[-.03em] text-[#073c50]">{c}<span className="text-[#00799b]">✦</span></span>)}
+          {cities.map(c => <span key={c} className="flex items-center gap-8 pr-8 text-[clamp(1.6rem,3vw,2.6rem)] font-black uppercase tracking-[-.01em] text-[#073c50]">{c}<span className="text-[#00799b]">✦</span></span>)}
         </Marquee>
       </section>
     </div>

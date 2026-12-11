@@ -88,7 +88,7 @@ export function Header() {
               <p className="king-label mb-5 text-[#ffbf31]">The good stuff</p>
               {links.map((link, i) => (
                 <motion.div key={link.href} initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 + i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-                  <TransitionLink href={link.href} onBeforeNavigate={() => setOpen(false)} aria-current={isActive(pathname, link.href) ? "page" : undefined} className="flex items-center justify-between border-b border-white/25 py-3 text-[clamp(2.1rem,8vw,3.5rem)] font-black leading-tight tracking-[-.05em] text-[#fff8e6] transition-colors hover:text-[#ffbf31] aria-[current=page]:text-[#ffbf31]" data-testid={`link-mobile-${link.href.replace(/\W/g,"") || "home"}`}>
+                  <TransitionLink href={link.href} onBeforeNavigate={() => setOpen(false)} aria-current={isActive(pathname, link.href) ? "page" : undefined} className="flex items-center justify-between border-b border-white/25 py-3 text-[clamp(2.1rem,8vw,3.5rem)] font-black leading-tight tracking-[-.01em] text-[#fff8e6] transition-colors hover:text-[#ffbf31] aria-[current=page]:text-[#ffbf31]" data-testid={`link-mobile-${link.href.replace(/\W/g,"") || "home"}`}>
                     {link.label}<ArrowUpRight size={26} className="opacity-60" />
                   </TransitionLink>
                 </motion.div>

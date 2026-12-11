@@ -176,7 +176,7 @@ export default function AboutUsPage() {
           </Reveal>
         </div>
         <Marquee speed={1.7} className="mt-20 border-t-2 border-[#073c50]/10 py-5 md:mt-28">
-          {["Karnataka", "Goa", "Maharashtra", "Kerala"].map(t => <span key={t} className="flex items-center gap-8 pr-8 text-[clamp(1.8rem,3.4vw,3rem)] font-black uppercase tracking-[-.03em]">{t}<span className="text-[#00799b]">✦</span></span>)}
+          {["Karnataka", "Goa", "Maharashtra", "Kerala"].map(t => <span key={t} className="flex items-center gap-8 pr-8 text-[clamp(1.8rem,3.4vw,3rem)] font-black uppercase tracking-[-.01em]">{t}<span className="text-[#00799b]">✦</span></span>)}
         </Marquee>
       </section>
 

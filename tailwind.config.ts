@@ -22,13 +22,13 @@ export default {
     },
     extend: {
       fontFamily: {
-        nohemi: ['Nohemi', 'system-ui', 'sans-serif'],
-        display: ['var(--font-geist)', 'system-ui', 'sans-serif'],
-        headline: ['var(--font-geist)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'Georgia', 'serif'],
+        nohemi: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
+        display: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
+        headline: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
+        serif: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
         inter: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-geist)', 'system-ui', 'sans-serif'],
-        body: ['var(--font-geist)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
+        body: ['var(--font-prata)', 'Prata', 'Georgia', 'serif'],
         code: ['var(--font-geist-mono)', 'monospace'],
       },
       colors: {

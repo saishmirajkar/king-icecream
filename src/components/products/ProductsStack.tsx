@@ -88,7 +88,7 @@ export function ProductsStack() {
           <Reveal delay={0.3}><Magnetic><TransitionLink href="/aboutus" className="king-pill mt-8">Meet King <ArrowUpRight size={18}/></TransitionLink></Magnetic></Reveal>
         </div>
         <Marquee speed={1.8} className="mt-16 border-t-2 border-[#fff8e6]/15 py-5 md:mt-24">
-          {["Pure milk", "No palm oil", "15,000+ outlets", "Made in Belagavi", "Since 2004"].map(t => <span key={t} className="flex items-center gap-8 pr-8 text-[clamp(1.4rem,2.6vw,2.3rem)] font-black uppercase tracking-[-.03em]">{t}<span className="text-[#ffbf31]">✦</span></span>)}
+          {["Pure milk", "No palm oil", "15,000+ outlets", "Made in Belagavi", "Since 2004"].map(t => <span key={t} className="flex items-center gap-8 pr-8 text-[clamp(1.4rem,2.6vw,2.3rem)] font-black uppercase tracking-[-.01em]">{t}<span className="text-[#ffbf31]">✦</span></span>)}
         </Marquee>
       </section>
     </div>

@@ -71,7 +71,7 @@ export function Footer({ transitionFrom = "#fff8e6" }: { transitionFrom?: string
         </div>
       </div>
       <Marquee speed={2.2} className="-mb-[.14em] select-none" trackClassName="items-end">
-        <span aria-hidden="true" className="king-display flex items-center gap-[.35em] whitespace-nowrap pr-[.35em] text-[clamp(6rem,17vw,20rem)] leading-none tracking-[-.06em] text-[#fff8e6]/[.09]">
+        <span aria-hidden="true" className="king-display flex items-center gap-[.35em] whitespace-nowrap pr-[.35em] text-[clamp(6rem,17vw,20rem)] leading-none tracking-[-.01em] text-[#fff8e6]/[.09]">
           KING ICE CREAM <span className="text-[#ffbf31]/40">✦</span>
         </span>
       </Marquee>
